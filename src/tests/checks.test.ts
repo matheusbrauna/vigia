@@ -24,24 +24,34 @@ describe('storage helpers', () => {
   });
 
   it('adds detectors that joined the default list and then keeps an explicit list', () => {
-    expect(normalizePrefs(undefined).enabledServices).toEqual(['chatgpt', 'claude', 'perplexity']);
+    expect(normalizePrefs(undefined).enabledServices).toEqual([
+      'chatgpt',
+      'claude',
+      'perplexity',
+      'gemini',
+    ]);
 
     const fromV1 = normalizePrefs({
       checkIntervalMinutes: 120,
       enabledServices: ['chatgpt'],
       desiredStatus: { chatgpt: 'on' },
     });
-    expect(fromV1.enabledServices).toEqual(['chatgpt', 'claude', 'perplexity']);
-    expect(fromV1.servicesRevision).toBe(3);
+    expect(fromV1.enabledServices).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini']);
+    expect(fromV1.servicesRevision).toBe(4);
     expect(fromV1.checkIntervalMinutes).toBe(120);
     expect(fromV1.desiredStatus).toEqual({ chatgpt: 'on' });
 
     expect(
       normalizePrefs({ enabledServices: ['chatgpt', 'claude'], servicesRevision: 2 }).enabledServices,
-    ).toEqual(['chatgpt', 'claude', 'perplexity']);
+    ).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini']);
 
     expect(
-      normalizePrefs({ enabledServices: ['chatgpt'], servicesRevision: 3 }).enabledServices,
+      normalizePrefs({ enabledServices: ['chatgpt', 'claude', 'perplexity'], servicesRevision: 3 })
+        .enabledServices,
+    ).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini']);
+
+    expect(
+      normalizePrefs({ enabledServices: ['chatgpt'], servicesRevision: 4 }).enabledServices,
     ).toEqual(['chatgpt']);
   });
 
@@ -60,7 +70,7 @@ describe('storage helpers', () => {
       checkIntervalMinutes: 120,
       enabledServices: ['chatgpt', 'claude'],
       desiredStatus: { chatgpt: 'on', claude: 'off' },
-      servicesRevision: 3,
+      servicesRevision: 4,
     });
   });
 
@@ -77,7 +87,7 @@ describe('storage helpers', () => {
     ).toMatchObject({
       enabledServices: ['chatgpt'],
       desiredStatus: { chatgpt: 'off', claude: 'on' },
-      servicesRevision: 3,
+      servicesRevision: 4,
     });
   });
 
