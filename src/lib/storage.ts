@@ -11,18 +11,19 @@ export interface Preferences {
   /**
    * Bumped when a detector joins the default enabled list.
    * Revision 1 is the 0.1.0 default (`chatgpt` only). Revision 2 adds `claude`.
-   * Revision 3 adds `perplexity`. A stored list at the current revision is kept as written.
+   * Revision 3 adds `perplexity`. Revision 4 adds `gemini`. A stored list at the
+   * current revision is kept as written.
    */
   servicesRevision: number;
 }
 
 /** Current default-list revision. See `Preferences.servicesRevision`. */
-export const ENABLED_SERVICES_REVISION = 3;
+export const ENABLED_SERVICES_REVISION = 4;
 
 const defaultPrefs: Preferences = {
   desiredStatus: {},
   checkIntervalMinutes: 360,
-  enabledServices: ['chatgpt', 'claude', 'perplexity'],
+  enabledServices: ['chatgpt', 'claude', 'perplexity', 'gemini'],
   servicesRevision: ENABLED_SERVICES_REVISION,
 };
 

@@ -23,7 +23,12 @@ function leavesSettingsFieldsOut(result: unknown) {
 
 describe('detectors', () => {
   it('registers Perplexity with the preferences page', () => {
-    expect(detectors.map((detector) => detector.id)).toEqual(['chatgpt', 'claude', 'perplexity']);
+    expect(detectors.map((detector) => detector.id)).toEqual([
+      'chatgpt',
+      'claude',
+      'perplexity',
+      'gemini',
+    ]);
     expect(detectors[2]).toMatchObject({
       name: 'Perplexity',
       settingsUrl: 'https://www.perplexity.ai/account/preferences',
