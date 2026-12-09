@@ -50,9 +50,8 @@ Optional host permissions, with no required host permissions and no `<all_urls>`
 - `https://claude.ai/*` — requested from the popup
 - `https://www.perplexity.ai/*` — requested from the popup
 - `https://myactivity.google.com/*` — requested from the popup
-- `https://x.com/*`
 
-`https://x.com/*` is declared and unused. Toolbar and notification icons are the PNGs in `public/icon/` (16, 32, 48, and 128).
+Toolbar and notification icons are the PNGs in `public/icon/` (16, 32, 48, and 128).
 
 `pnpm dev` adds `tabs`, `scripting`, and `http://localhost/*` so the dev server can reload the extension. Those entries are part of the development manifest only.
 
