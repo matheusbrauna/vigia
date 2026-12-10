@@ -1,0 +1,10 @@
+{
+  "excludeFromTraining": false,
+  "storedExcludeFromTraining": false,
+  "preferences": {
+    "defaultModel": "fixture-not-a-model"
+  },
+  "allowXPersonalization": true,
+  "enableMemory": true,
+  "mutedBotPushAgentIds": ["fixture-not-an-id"]
+}

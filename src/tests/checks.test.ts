@@ -29,6 +29,7 @@ describe('storage helpers', () => {
       'claude',
       'perplexity',
       'gemini',
+      'grok',
     ]);
 
     const fromV1 = normalizePrefs({
@@ -36,23 +37,32 @@ describe('storage helpers', () => {
       enabledServices: ['chatgpt'],
       desiredStatus: { chatgpt: 'on' },
     });
-    expect(fromV1.enabledServices).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini']);
-    expect(fromV1.servicesRevision).toBe(4);
+    expect(fromV1.enabledServices).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini', 'grok']);
+    expect(fromV1.servicesRevision).toBe(5);
     expect(fromV1.checkIntervalMinutes).toBe(120);
     expect(fromV1.desiredStatus).toEqual({ chatgpt: 'on' });
 
     expect(
       normalizePrefs({ enabledServices: ['chatgpt', 'claude'], servicesRevision: 2 }).enabledServices,
-    ).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini']);
+    ).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini', 'grok']);
 
     expect(
       normalizePrefs({ enabledServices: ['chatgpt', 'claude', 'perplexity'], servicesRevision: 3 })
         .enabledServices,
-    ).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini']);
+    ).toEqual(['chatgpt', 'claude', 'perplexity', 'gemini', 'grok']);
 
     expect(
       normalizePrefs({ enabledServices: ['chatgpt'], servicesRevision: 4 }).enabledServices,
-    ).toEqual(['chatgpt']);
+    ).toEqual(['chatgpt', 'grok']);
+  });
+
+  it('keeps an explicit list written at revision 5', () => {
+    const atRevision5 = normalizePrefs({
+      enabledServices: ['chatgpt'],
+      servicesRevision: 5,
+    });
+    expect(atRevision5.enabledServices).toEqual(['chatgpt']);
+    expect(atRevision5.servicesRevision).toBe(5);
   });
 
   it('writes an explicit service list and drops unknown ids', () => {
@@ -70,7 +80,25 @@ describe('storage helpers', () => {
       checkIntervalMinutes: 120,
       enabledServices: ['chatgpt', 'claude'],
       desiredStatus: { chatgpt: 'on', claude: 'off' },
-      servicesRevision: 4,
+      servicesRevision: 5,
+    });
+  });
+
+  it('accepts grok in an explicit list at the current revision', () => {
+    expect(
+      prefsFromOptions(
+        {
+          checkIntervalMinutes: 360,
+          enabledServices: ['claude', 'grok'],
+          desiredStatus: { grok: 'on' },
+        },
+        ['chatgpt', 'claude', 'perplexity', 'gemini', 'grok'],
+      ),
+    ).toEqual({
+      checkIntervalMinutes: 360,
+      enabledServices: ['claude', 'grok'],
+      desiredStatus: { claude: 'off', grok: 'on' },
+      servicesRevision: 5,
     });
   });
 
@@ -87,7 +115,7 @@ describe('storage helpers', () => {
     ).toMatchObject({
       enabledServices: ['chatgpt'],
       desiredStatus: { chatgpt: 'off', claude: 'on' },
-      servicesRevision: 4,
+      servicesRevision: 5,
     });
   });
 

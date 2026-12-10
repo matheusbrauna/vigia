@@ -11,19 +11,28 @@ export interface Preferences {
   /**
    * Bumped when a detector joins the default enabled list.
    * Revision 1 is the 0.1.0 default (`chatgpt` only). Revision 2 adds `claude`.
-   * Revision 3 adds `perplexity`. Revision 4 adds `gemini`. A stored list at the
-   * current revision is kept as written.
+   * Revision 3 adds `perplexity`. Revision 4 adds `gemini`. Revision 5 adds
+   * `grok`. A stored list at the current revision is kept as written.
    */
   servicesRevision: number;
 }
 
 /** Current default-list revision. See `Preferences.servicesRevision`. */
-export const ENABLED_SERVICES_REVISION = 4;
+export const ENABLED_SERVICES_REVISION = 5;
+
+/** Default services in list order, with the revision that first added each one. */
+const DEFAULT_SERVICES: ReadonlyArray<{ id: string; revision: number }> = [
+  { id: 'chatgpt', revision: 1 },
+  { id: 'claude', revision: 2 },
+  { id: 'perplexity', revision: 3 },
+  { id: 'gemini', revision: 4 },
+  { id: 'grok', revision: 5 },
+];
 
 const defaultPrefs: Preferences = {
   desiredStatus: {},
   checkIntervalMinutes: 360,
-  enabledServices: ['chatgpt', 'claude', 'perplexity', 'gemini'],
+  enabledServices: DEFAULT_SERVICES.map((service) => service.id),
   servicesRevision: ENABLED_SERVICES_REVISION,
 };
 
@@ -34,8 +43,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * Fills missing prefs and adds detectors that joined the default list after
  * the stored revision. A 0.1.0 save of `['chatgpt']` had no `servicesRevision`
- * and was not a choice to leave later detectors out. A list saved at the current
- * revision is kept as written.
+ * and was not a choice to leave later detectors out. Only services introduced
+ * after the stored revision are added, so a revision 4 list gains `grok`
+ * without restoring services the user dropped in earlier revisions. A list
+ * saved at the current revision is kept as written.
  */
 export function normalizePrefs(stored: unknown): Preferences {
   const base: Preferences = {
@@ -64,8 +75,10 @@ export function normalizePrefs(stored: unknown): Preferences {
   };
 
   if (prefs.servicesRevision < ENABLED_SERVICES_REVISION) {
-    for (const id of defaultPrefs.enabledServices) {
-      if (!prefs.enabledServices.includes(id)) prefs.enabledServices.push(id);
+    for (const service of DEFAULT_SERVICES) {
+      if (service.revision > prefs.servicesRevision && !prefs.enabledServices.includes(service.id)) {
+        prefs.enabledServices.push(service.id);
+      }
     }
     prefs.servicesRevision = ENABLED_SERVICES_REVISION;
   }

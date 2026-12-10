@@ -19,6 +19,7 @@ export default defineConfig({
       'https://claude.ai/*',
       'https://www.perplexity.ai/*',
       'https://myactivity.google.com/*',
+      'https://grok.com/*',
     ],
     icons,
     action: {

@@ -38,6 +38,7 @@ describe('detectors', () => {
       'claude',
       'perplexity',
       'gemini',
+      'grok',
     ]);
     expect(detectors[3]).toMatchObject({
       name: 'Gemini',

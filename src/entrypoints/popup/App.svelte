@@ -15,7 +15,7 @@
   let loading = $state(false);
   let lastCheck = $state<number | null>(null);
   let granted: Record<string, boolean> = $state({});
-  let enabled: string[] = $state(['chatgpt', 'claude', 'perplexity', 'gemini']);
+  let enabled: string[] = $state(['chatgpt', 'claude', 'perplexity', 'gemini', 'grok']);
 
   const pending = $derived(
     detectors.filter((detector) => enabled.includes(detector.id) && !granted[detector.id]),
